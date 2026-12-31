@@ -117,10 +117,11 @@ function showResult(){R=report();sfx.end();const q=R.q,sl=TAG[R.k][1],tg=R.tag;
   <div class="ey">${eyes()}</div>
   <div class="ct">${counts().map(([a,b])=>`<div><b>${b}</b>${a}</div>`).join('')}</div>
   <div class="nw">${R.fresh?'新結局！':''}已收集結局 ${R.n} / 17</div></div>
-  <div class="ac"><button class="btn" id="again">再玩一次</button><button class="btn g" id="dl">下載圖片</button><button class="btn g" id="cp">複製連結</button></div>
+  <p class="hint">評鑑卡圖片準備中</p>
+  <div class="ac"><button class="btn" id="again">再玩一次</button><button class="btn g" id="cp">複製連結</button></div>
   <a class="tip" href="${TIP_URL}" target="_blank" rel="noopener">贊助一杯珍奶</a>`;
-  $('#result').hidden=false;fit();$('#again').onclick=start;$('#cp').onclick=copy;$('#dl').onclick=download;$('.eb').onclick=()=>modal('五個人眼中的你',R.roles.map(([a,b])=>`<div class="co"><b>${a}</b><span>${b}</span></div>`).join(''))}
-function fit(){const c=$('#card');if(!c||$('#result').hidden)return;c.style.zoom=1;const r=$('#result'),cs=getComputedStyle(r),h=r.clientHeight-parseFloat(cs.paddingTop)-parseFloat(cs.paddingBottom)-$('.ac').offsetHeight-$('.tip').offsetHeight-10;let z=1;while(c.offsetHeight*z>h&&z>.6){z-=.02;c.style.zoom=z}}
+  $('#result').hidden=false;fit();$('#again').onclick=start;$('#cp').onclick=copy;saveLayer();$('.eb').onclick=()=>modal('五個人眼中的你',R.roles.map(([a,b])=>`<div class="co"><b>${a}</b><span>${b}</span></div>`).join(''))}
+function fit(){const c=$('#card');if(!c||$('#result').hidden)return;c.style.zoom=1;const r=$('#result'),cs=getComputedStyle(r),h=r.clientHeight-parseFloat(cs.paddingTop)-parseFloat(cs.paddingBottom)-$('.ac').offsetHeight-$('.tip').offsetHeight-$('.hint').offsetHeight-3;let z=1;while(c.offsetHeight*z>h&&z>.6){z-=.02;c.style.zoom=z}}
 let tt;const toast=t=>{const e=$('#toast');e.textContent=t;e.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>e.classList.remove('on'),1800)};
 /* 分享用連結：放在一般網址就用當下網址；從本機檔案或內嵌頁開啟時用線上版 */
 const GAME_URL='https://claude.ai/artifact/1HbF6fKuFywwkc1arBD814',TIP_URL='https://cococat-game.bobaboba.me';
@@ -146,7 +147,8 @@ async function makePNG(){const W=1080,c=document.createElement('canvas');c.width
   y+=58;counts().forEach(([a,b],i)=>{const x=X+90+i*180;T(b,x,y,42,800,ink,'center');T(a,x,y+40,27,500,mu,'center')});
   rr(X,H-128,900,54,16,'#fff4d9');T(`已收集結局 ${R.n} / 17`,540,H-91,30,800,'#744d00','center');
   return new Promise(r=>c.toBlob(r,'image/png'))}
-async function download(){try{const b=await makePNG(),u=URL.createObjectURL(b),a=document.createElement('a');a.href=u;a.download=`在嗎_${R.name}.png`;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);const fr=new FileReader();fr.onload=()=>modal('員工評鑑卡圖片',`<p>沒有自動下載的話，長按圖片（電腦按右鍵）就能儲存。</p><img class="sv" src="${fr.result}" alt="員工評鑑卡">`);fr.readAsDataURL(b)}catch{toast('圖片產生失敗，請再試一次')}}
+/* 把評鑑卡圖片透明地疊在卡片上：長按（或右鍵）存到的就是這張圖 */
+async function saveLayer(){const c=$('#card'),h=$('.hint');try{const b=await makePNG(),url=await new Promise((r,x)=>{const f=new FileReader();f.onload=()=>r(f.result);f.onerror=x;f.readAsDataURL(b)});if(!c.isConnected)return;const im=new Image();im.className='sv';im.alt='員工評鑑卡圖片';im.src=url;await im.decode();c.append(im);h.textContent=matchMedia('(hover:hover) and (pointer:fine)').matches?'在評鑑卡上按右鍵，可以另存圖片':'長按評鑑卡，可以保存圖片'}catch{h.textContent='截圖就能保存評鑑卡'}}
 
 /* 彈窗、暫停、開始畫面 */
 const RULES=`<h3>你的目標</h3><p>從 18:03 撐到 23:59，週末還在你手上。工作做得好不好，不是今晚的重點。</p>

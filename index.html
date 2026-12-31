@@ -77,7 +77,8 @@ button:focus-visible{outline:3px solid #3f86cf;outline-offset:2px}
 .sheet header{display:flex;justify-content:space-between;align-items:center;padding:15px 18px 9px}.sheet h2{font-size:22px}.sheet .x{width:44px;height:44px;margin:-6px -10px -6px 0;font-size:26px}
 .sheet .bd{overflow-y:auto;padding:0 18px 20px;font-size:15.5px}.bd h3{font-size:16.5px;margin:13px 0 2px}.bd ul{padding-left:1.2em}.bd li{margin-top:3px}
 .co{display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-bottom:1px solid var(--line)}.co b{flex:none}.co.no{color:var(--mute)}
-.sv{display:block;max-width:100%;max-height:68vh;margin:10px auto 0;border-radius:10px;-webkit-touch-callout:default}
+.sv{position:absolute;inset:0;width:100%;height:100%;opacity:0;z-index:1;-webkit-touch-callout:default;-webkit-user-select:auto}
+.hint{flex:none;font-size:13.5px;font-weight:700;color:#ffd58a;padding-top:7px;line-height:1.35}
 #result{background:linear-gradient(#17263b,#22364f);z-index:9;padding:calc(10px + env(safe-area-inset-top)) 11px calc(10px + env(safe-area-inset-bottom));align-items:center;justify-content:center}
 #card{position:relative;width:100%;background:var(--paper);border-radius:16px;padding:15px 15px 10px;overflow:hidden;flex:none}
 #card::before{content:"";position:absolute;inset:0 0 auto;height:7px;background:repeating-linear-gradient(90deg,#c0392b 0 21px,#fffdf6 21px 32px,#f5a833 32px 53px,#fffdf6 53px 64px)}
@@ -94,10 +95,10 @@ button:focus-visible{outline:3px solid #3f86cf;outline-offset:2px}
 .br i{display:block;height:6px;border-radius:3px;background:#dfe4ea;overflow:hidden}.br i::after{content:"";display:block;height:100%;width:var(--v);border-radius:3px;background:linear-gradient(90deg,#fbb544,#d9822b)}
 .br.hi span{color:var(--red);font-weight:900}.br.hi i::after{background:linear-gradient(90deg,#f0a13a,#c0392b)}
 .ey{display:none;border-top:1px dashed #cdd3da;margin-top:7px;padding-top:5px;font-size:12.5px;line-height:18px}.ey div{display:flex}.ey b{width:76px;flex:none}
-.eb{align-self:end;height:22px;border-radius:11px;background:#edf0f5;font-size:12px;font-weight:700;text-align:center;color:#2f4a68;width:100%}.eb::after{content:"";position:absolute}
+.eb{position:relative;z-index:2;align-self:end;height:22px;border-radius:11px;background:#edf0f5;font-size:12px;font-weight:700;text-align:center;color:#2f4a68;width:100%}.eb::after{content:"";position:absolute}
 .ct{display:grid;grid-template-columns:repeat(5,1fr);text-align:center;border-top:1px dashed #cdd3da;margin-top:7px;padding-top:4px;font-size:12px;color:var(--mute);line-height:1.25}.ct b{display:block;font-size:16px;color:var(--ink)}
 .nw{border:1px dashed #dfb75f;background:#fff4d9;color:#744d00;border-radius:9px;text-align:center;font-size:12.5px;font-weight:800;padding:2px;margin-top:5px}
-.ac{display:grid;grid-template-columns:1.35fr 1fr 1fr;gap:8px;margin-top:9px;width:100%;flex:none}
+.ac{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:6px;width:100%;flex:none}
 @media(min-height:790px){.ey{display:block}.eb{display:none}#card{padding-bottom:13px}.bs2{gap:6px 15px}.ct{margin-top:9px;padding-top:7px}}
 .tip{flex:none;font-size:13px;color:#d5deea;padding:9px 16px 3px;text-underline-offset:3px}.tip:focus-visible{outline:3px solid #3f86cf}.lk{user-select:all;-webkit-user-select:all;overflow-wrap:anywhere;font-weight:700}
 #toast{position:absolute;left:50%;top:calc(150px + env(safe-area-inset-top));transform:translateX(-50%);background:#fff;font-weight:700;border-radius:14px;padding:9px 16px;box-shadow:0 6px 22px #0006;opacity:0;transition:opacity .2s;pointer-events:none;z-index:20;white-space:nowrap}#toast.on{opacity:1}
@@ -276,7 +277,7 @@ const EVENTS=[
   o('外套送牠了，我快到家','act',{g:1,f:3,r:['牠聽到你名字耳朵動了一下']}),
   o('先忙，老闆可能會找','act',{g:.15,f:-2,r:['喔，那我跟貓先吃']}),
   CAT({g:.75,f:1,r:['你傳貓來換我們家的貓？']}),READ({g:.05})]},
-{id:'dinner',who:'bb',at:[4,6],msgs:['飯好了','你在房間對著手機皺眉十分鐘了','再不出來，貓要吃你那份了'],opts:[
+{id:'dinner',who:'bb',at:[4,6],msgs:['飯好了','你在房間對著手機皺眉十分鐘了','再不出來，貓要坐你的位子了'],opts:[
   o('手機放下了，出來吃飯','act',{g:1,f:2,r:['幫你留了雞腿，貓很不滿']}),
   o('再五分鐘，回一下訊息','act',{g:.3,f:-3,r:['你的五分鐘我都背起來了']}),
   CAT({g:.55,f:0,r:['隔一道牆傳貼圖，很可以']}),READ({g:0})]},
@@ -302,7 +303,7 @@ const EVENTS=[
 {id:'sunday',who:'mom',at:[6,12],msgs:['吃飽沒？','週日回來吃飯，我滷了一鍋','不回來我就寄過去'],opts:[
   o('週日回去，要吃兩碗','act',{g:1,f:2,r:['好，我再多滷二十顆蛋']}),
   o('看公司有沒有事再說','act',{g:.2,f:-2,r:['公司有我滷的好吃嗎']}),
-  CAT({g:.6,f:0,r:['貓可以一起來，有滷雞胸']}),IGN({g:0})]},
+  CAT({g:.6,f:0,r:['貓也一起來，我另外燙一塊沒調味的雞胸給牠']}),IGN({g:0})]},
 {id:'momcall',who:'mom',at:[5,12],call:1,cond:s=>s.relOf('mom',.35,1)&&isDodge(s.lastK.mom),pr:7,preview:'語音來電：怎麼都不回，人有沒有怎樣',msgs:['怎麼都不回','人有沒有怎樣？我要打電話了',{call:'語音來電'}],opts:[
   o('（接起來）媽，我很好，有吃飯','act',{s:[{call:'通話 18:40'},'媽，我很好，有吃飯'],g:1,f:-7,r:['有吃就好，聲音聽起來瘦了']}),
   o('（掛斷）在忙，明天打給妳','act',{s:[{call:'已拒接'},'在忙，明天打給妳'],g:.3,f:-3,r:['好，明天六點我等你']}),
@@ -669,10 +670,11 @@ function showResult(){R=report();sfx.end();const q=R.q,sl=TAG[R.k][1],tg=R.tag;
   <div class="ey">${eyes()}</div>
   <div class="ct">${counts().map(([a,b])=>`<div><b>${b}</b>${a}</div>`).join('')}</div>
   <div class="nw">${R.fresh?'新結局！':''}已收集結局 ${R.n} / 17</div></div>
-  <div class="ac"><button class="btn" id="again">再玩一次</button><button class="btn g" id="dl">下載圖片</button><button class="btn g" id="cp">複製連結</button></div>
+  <p class="hint">評鑑卡圖片準備中</p>
+  <div class="ac"><button class="btn" id="again">再玩一次</button><button class="btn g" id="cp">複製連結</button></div>
   <a class="tip" href="${TIP_URL}" target="_blank" rel="noopener">贊助一杯珍奶</a>`;
-  $('#result').hidden=false;fit();$('#again').onclick=start;$('#cp').onclick=copy;$('#dl').onclick=download;$('.eb').onclick=()=>modal('五個人眼中的你',R.roles.map(([a,b])=>`<div class="co"><b>${a}</b><span>${b}</span></div>`).join(''))}
-function fit(){const c=$('#card');if(!c||$('#result').hidden)return;c.style.zoom=1;const r=$('#result'),cs=getComputedStyle(r),h=r.clientHeight-parseFloat(cs.paddingTop)-parseFloat(cs.paddingBottom)-$('.ac').offsetHeight-$('.tip').offsetHeight-10;let z=1;while(c.offsetHeight*z>h&&z>.6){z-=.02;c.style.zoom=z}}
+  $('#result').hidden=false;fit();$('#again').onclick=start;$('#cp').onclick=copy;saveLayer();$('.eb').onclick=()=>modal('五個人眼中的你',R.roles.map(([a,b])=>`<div class="co"><b>${a}</b><span>${b}</span></div>`).join(''))}
+function fit(){const c=$('#card');if(!c||$('#result').hidden)return;c.style.zoom=1;const r=$('#result'),cs=getComputedStyle(r),h=r.clientHeight-parseFloat(cs.paddingTop)-parseFloat(cs.paddingBottom)-$('.ac').offsetHeight-$('.tip').offsetHeight-$('.hint').offsetHeight-3;let z=1;while(c.offsetHeight*z>h&&z>.6){z-=.02;c.style.zoom=z}}
 let tt;const toast=t=>{const e=$('#toast');e.textContent=t;e.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>e.classList.remove('on'),1800)};
 /* 分享用連結：放在一般網址就用當下網址；從本機檔案或內嵌頁開啟時用線上版 */
 const GAME_URL='https://claude.ai/artifact/1HbF6fKuFywwkc1arBD814',TIP_URL='https://cococat-game.bobaboba.me';
@@ -698,7 +700,8 @@ async function makePNG(){const W=1080,c=document.createElement('canvas');c.width
   y+=58;counts().forEach(([a,b],i)=>{const x=X+90+i*180;T(b,x,y,42,800,ink,'center');T(a,x,y+40,27,500,mu,'center')});
   rr(X,H-128,900,54,16,'#fff4d9');T(`已收集結局 ${R.n} / 17`,540,H-91,30,800,'#744d00','center');
   return new Promise(r=>c.toBlob(r,'image/png'))}
-async function download(){try{const b=await makePNG(),u=URL.createObjectURL(b),a=document.createElement('a');a.href=u;a.download=`在嗎_${R.name}.png`;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);const fr=new FileReader();fr.onload=()=>modal('員工評鑑卡圖片',`<p>沒有自動下載的話，長按圖片（電腦按右鍵）就能儲存。</p><img class="sv" src="${fr.result}" alt="員工評鑑卡">`);fr.readAsDataURL(b)}catch{toast('圖片產生失敗，請再試一次')}}
+/* 把評鑑卡圖片透明地疊在卡片上：長按（或右鍵）存到的就是這張圖 */
+async function saveLayer(){const c=$('#card'),h=$('.hint');try{const b=await makePNG(),url=await new Promise((r,x)=>{const f=new FileReader();f.onload=()=>r(f.result);f.onerror=x;f.readAsDataURL(b)});if(!c.isConnected)return;const im=new Image();im.className='sv';im.alt='員工評鑑卡圖片';im.src=url;await im.decode();c.append(im);h.textContent=matchMedia('(hover:hover) and (pointer:fine)').matches?'在評鑑卡上按右鍵，可以另存圖片':'長按評鑑卡，可以保存圖片'}catch{h.textContent='截圖就能保存評鑑卡'}}
 
 /* 彈窗、暫停、開始畫面 */
 const RULES=`<h3>你的目標</h3><p>從 18:03 撐到 23:59，週末還在你手上。工作做得好不好，不是今晚的重點。</p>
