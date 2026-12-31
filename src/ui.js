@@ -56,7 +56,7 @@ function mark(room,ms,rd){ms.forEach(m=>{if(!m.sys&&!m.me)m.rd=rd});if(view===ro
 async function typing(room,ms,id){let e;if(view===room&&room!=='sys'){e=document.createElement('div');e.className='m';e.innerHTML=(room==='group'?'<span class="sp"></span>':AV[room])+'<div class="b ty"><i></i><i></i><i></i></div>';$('#msgs').append(e);bottom()}await wait(ms,id,true);e&&e.remove()}
 
 const preText=m=>typeof m==='string'?m:m.img?'傳送了一張照片':m.stk?'傳送了貼圖':m.voice?`語音訊息 ${m.voice}`:m.file?m.file:m.call?m.call:m.sys?m.sys:m.t?(m.from?m.from+'：':'')+m.t:'';
-async function banner(who,text,id,call){const b=$('#banner');b.innerHTML=`${AV[who]}<div><b>${WHO[who].n}<time>${time}</time></b><p>${esc(text)}</p></div>`;b.classList.add('on');call?sfx.ring():sfx.ding();buzz(call?[200,90,200]:[70,50,70]);skip=false;await wait(1000,id,true);b.classList.remove('on')}
+async function banner(who,text,id,call){const b=$('#banner');b.innerHTML=`${AV[who]}<div><b>${WHO[who].n}<time>${time}</time></b><p>${esc(text)}</p></div>`;b.classList.add('on');call?sfx.ring():sfx.ding();buzz(call?[200,90,200]:[70,50,70]);skip=false;await wait(call?1100:850,id,true);b.classList.remove('on')}
 
 /* 選項與倒數 */
 function choiceUI(){const c=$('#choice');if(!opts){c.innerHTML='';return}
@@ -67,7 +67,7 @@ function drawT(){const e=$('#tm');if(!e||!opts)return;const left=Math.max(0,8000
 const ask=(list,id)=>new Promise(res=>{let l=performance.now(),sec=8;opts={list,t:0,pick:null};const h=setInterval(()=>{if(id!==run){clearInterval(h);return}const n=performance.now();if(!paused)opts.t+=n-l;l=n;drawT();const s=Math.ceil((8000-opts.t)/1000);if(s<sec){sec=s;if(s<=3&&s>0)sfx.tick()}if(opts.t>=8000)fin('timeout')},50);const fin=v=>{clearInterval(h);opts=null;res(v)};opts.pick=fin;choiceUI()});
 
 /* 看完回覆的停留時間：依字數，長句留久一點 */
-const readMs=a=>a.length?Math.min(2000,750+a.join('').length*28):700;
+const readMs=a=>a.length?Math.min(1700,600+a.join('').length*25):500;
 const OUTRO={come:['boss','我在你家門口了，燈是亮的'],fake:['boss','我請總機打去你家了，大家很擔心'],betray:['boss','原來整晚都是你的貓在上班'],slave:['boss','下週起你的手機費公司出，記得開機'],gone:['sys',sys('行事曆：本週末已被佔用')]};
 async function start(){
   const id=++run;paused=false;S=newGame();rooms={};view='boss';cur=null;opts=null;time=TIMES[0];$('#start').hidden=$('#result').hidden=$('#pause').hidden=true;$('#msgs').replaceChildren();document.querySelectorAll('.mt em').forEach(e=>{e.textContent='';e.classList.remove('on')});meters();nav();choiceUI();
@@ -78,10 +78,10 @@ async function start(){
     await banner(room,ev.preview&&!(typeof p.msgs[0]==='string'&&p.msgs[0]!==ev.msgs[0])?ev.preview:preText(p.msgs[0]),id,ev.call);
     open(room);
     const got=[];
-    for(let k=0;k<p.msgs.length;k++){const raw=p.msgs[k];if(k)raw.sys||raw.me?await wait(300,id,true):await typing(room,320,id);
-      if(raw.sys&&raw.sys.includes('已收回')){await wait(1500,id);const gone=got.splice(-2);rooms[room].a=rooms[room].a.filter(m=>!gone.includes(m));if(view===room)paint()}
+    for(let k=0;k<p.msgs.length;k++){const raw=p.msgs[k];if(k)raw.sys||raw.me?await wait(500,id,true):await typing(room,560,id);
+      if(raw.sys&&raw.sys.includes('已收回')){await wait(1900,id);const gone=got.splice(-2);rooms[room].a=rooms[room].a.filter(m=>!gone.includes(m));if(view===room)paint()}
       const m=push(room,raw);if(!m.sys&&!m.me)got.push(m);if(k)raw.me?sfx.meow():sfx.pop()}
-    if(p.cause){await wait(300,id,true);push(room,{sys:p.cause,cause:1});meters(p.d);await wait(800,id,true)}
+    if(p.cause){await wait(500,id,true);push(room,{sys:p.cause,cause:1});meters(p.d);await wait(900,id,true)}
     if(room!=='sys')mark(room,got.slice(-1),'未讀');
     if(S.over){await wait(1200,id,true);break}
     const a=answer(S,await ask(p.opts,id));
@@ -90,9 +90,9 @@ async function start(){
     a.send.forEach(x=>{const m=push(room,x,!x.sys);if(!m.sys)m.rd=null;if(x.cat!=null)sfx.meow();else sfx.pop()});
     if(a.timeout){push(room,{sys:'倒數歸零，視為裝死'});buzz(120)}
     meters(a.d);
-    if(a.react.length)await wait(220,id,true);
-    for(const x of a.react){x.sys?await wait(250,id,true):await typing(room,360,id);push(room,x);sfx.pop()}
-    for(const n of a.notes){await wait(200,id,true);push(room,{sys:n,cause:1})}
+    if(a.react.length)await wait(450,id,true);
+    for(const x of a.react){x.sys?await wait(400,id,true):await typing(room,620,id);push(room,x);sfx.pop()}
+    for(const n of a.notes){await wait(300,id,true);push(room,{sys:n,cause:1})}
     await wait(readMs([...a.react.map(preText),...a.notes]),id,true)}
   if(S.over){const[r,m]=OUTRO[S.over];cur=r;await banner(r,preText(m),id);open(r);push(r,m);await wait(1700,id,true)}
   showResult()}
