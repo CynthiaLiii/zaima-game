@@ -56,7 +56,7 @@ function mark(room,ms,rd){ms.forEach(m=>{if(!m.sys&&!m.me)m.rd=rd});if(view===ro
 async function typing(room,ms,id){let e;if(view===room&&room!=='sys'){e=document.createElement('div');e.className='m';e.innerHTML=(room==='group'?'<span class="sp"></span>':AV[room])+'<div class="b ty"><i></i><i></i><i></i></div>';$('#msgs').append(e);bottom()}await wait(ms,id,true);e&&e.remove()}
 
 const preText=m=>typeof m==='string'?m:m.img?'傳送了一張照片':m.stk?'傳送了貼圖':m.voice?`語音訊息 ${m.voice}`:m.file?m.file:m.call?m.call:m.sys?m.sys:m.t?(m.from?m.from+'：':'')+m.t:'';
-async function banner(who,text,id,call){const b=$('#banner');b.innerHTML=`${AV[who]}<div><b>${WHO[who].n}<time>${time}</time></b><p>${esc(text)}</p></div>`;b.classList.add('on');call?sfx.ring():sfx.ding();buzz(call?[200,90,200]:[70,50,70]);skip=false;await wait(1700,id,true);b.classList.remove('on')}
+async function banner(who,text,id,call){const b=$('#banner');b.innerHTML=`${AV[who]}<div><b>${WHO[who].n}<time>${time}</time></b><p>${esc(text)}</p></div>`;b.classList.add('on');call?sfx.ring():sfx.ding();buzz(call?[200,90,200]:[70,50,70]);skip=false;await wait(1000,id,true);b.classList.remove('on')}
 
 /* 選項與倒數 */
 function choiceUI(){const c=$('#choice');if(!opts){c.innerHTML='';return}
@@ -66,20 +66,22 @@ function choiceUI(){const c=$('#choice');if(!opts){c.innerHTML='';return}
 function drawT(){const e=$('#tm');if(!e||!opts)return;const left=Math.max(0,8000-opts.t);e.querySelector('i').style.setProperty('--p',left/8000);e.querySelector('b').textContent=(left/1000).toFixed(1)}
 const ask=(list,id)=>new Promise(res=>{let l=performance.now(),sec=8;opts={list,t:0,pick:null};const h=setInterval(()=>{if(id!==run){clearInterval(h);return}const n=performance.now();if(!paused)opts.t+=n-l;l=n;drawT();const s=Math.ceil((8000-opts.t)/1000);if(s<sec){sec=s;if(s<=3&&s>0)sfx.tick()}if(opts.t>=8000)fin('timeout')},50);const fin=v=>{clearInterval(h);opts=null;res(v)};opts.pick=fin;choiceUI()});
 
+/* 看完回覆的停留時間：依字數，長句留久一點 */
+const readMs=a=>a.length?Math.min(2000,750+a.join('').length*28):700;
 const OUTRO={come:['boss','我在你家門口了，燈是亮的'],fake:['boss','我請總機打去你家了，大家很擔心'],betray:['boss','原來整晚都是你的貓在上班'],slave:['boss','下週起你的手機費公司出，記得開機'],gone:['sys',sys('行事曆：本週末已被佔用')]};
 async function start(){
   const id=++run;paused=false;S=newGame();rooms={};view='boss';cur=null;opts=null;time=TIMES[0];$('#start').hidden=$('#result').hidden=$('#pause').hidden=true;$('#msgs').replaceChildren();document.querySelectorAll('.mt em').forEach(e=>{e.textContent='';e.classList.remove('on')});meters();nav();choiceUI();
   while(!S.over&&!S.done){
     const p=nextEvent(S),ev=p.ev,room=ev.who;time=p.time;$('#clock').textContent=time;cur=room;
     if(p.also)p.also.forEach(a=>a.msgs.forEach(m=>push(a.room,m)));
-    if(p.forced){await banner('group','老闆：'+p.forced.t,id);open('group');push('group',p.forced);await wait(1500,id,true)}
+    if(p.forced){await banner('group','老闆：'+p.forced.t,id);open('group');push('group',p.forced);await wait(1100,id,true)}
     await banner(room,ev.preview&&!(typeof p.msgs[0]==='string'&&p.msgs[0]!==ev.msgs[0])?ev.preview:preText(p.msgs[0]),id,ev.call);
     open(room);
     const got=[];
-    for(let k=0;k<p.msgs.length;k++){const raw=p.msgs[k];if(k)raw.sys||raw.me?await wait(500,id,true):await typing(room,560,id);
-      if(raw.sys&&raw.sys.includes('已收回')){await wait(1900,id);const gone=got.splice(-2);rooms[room].a=rooms[room].a.filter(m=>!gone.includes(m));if(view===room)paint()}
+    for(let k=0;k<p.msgs.length;k++){const raw=p.msgs[k];if(k)raw.sys||raw.me?await wait(300,id,true):await typing(room,320,id);
+      if(raw.sys&&raw.sys.includes('已收回')){await wait(1500,id);const gone=got.splice(-2);rooms[room].a=rooms[room].a.filter(m=>!gone.includes(m));if(view===room)paint()}
       const m=push(room,raw);if(!m.sys&&!m.me)got.push(m);if(k)raw.me?sfx.meow():sfx.pop()}
-    if(p.cause){await wait(500,id,true);push(room,{sys:p.cause,cause:1});meters(p.d);await wait(900,id,true)}
+    if(p.cause){await wait(300,id,true);push(room,{sys:p.cause,cause:1});meters(p.d);await wait(800,id,true)}
     if(room!=='sys')mark(room,got.slice(-1),'未讀');
     if(S.over){await wait(1200,id,true);break}
     const a=answer(S,await ask(p.opts,id));
@@ -88,10 +90,10 @@ async function start(){
     a.send.forEach(x=>{const m=push(room,x,!x.sys);if(!m.sys)m.rd=null;if(x.cat!=null)sfx.meow();else sfx.pop()});
     if(a.timeout){push(room,{sys:'倒數歸零，視為裝死'});buzz(120)}
     meters(a.d);
-    if(a.react.length)await wait(450,id,true);
-    for(const x of a.react){x.sys?await wait(400,id,true):await typing(room,620,id);push(room,x);sfx.pop()}
-    for(const n of a.notes){await wait(300,id,true);push(room,{sys:n,cause:1})}
-    await wait(a.react.length?1900:1300,id,true)}
+    if(a.react.length)await wait(220,id,true);
+    for(const x of a.react){x.sys?await wait(250,id,true):await typing(room,360,id);push(room,x);sfx.pop()}
+    for(const n of a.notes){await wait(200,id,true);push(room,{sys:n,cause:1})}
+    await wait(readMs([...a.react.map(preText),...a.notes]),id,true)}
   if(S.over){const[r,m]=OUTRO[S.over];cur=r;await banner(r,preText(m),id);open(r);push(r,m);await wait(1700,id,true)}
   showResult()}
 
@@ -99,54 +101,54 @@ async function start(){
 const rankOf=p=>p>=10?'N':p>=5?'R':p>=2?'SR':p>=1?'SSR':'UR',pct=p=>p<1?'不到 1%':'約 '+Math.round(p)+'%';
 let R=null;
 function report(){const k=ending(S),q=roast(S),got=new Set(store.get('zm_ends',[])),fresh=!got.has(k);got.add(k);store.set('zm_ends',[...got]);const ep=STATS.ending[k]||.1,rp=STATS.rank[q.rank]||.1;
-  const[[,v1],[k2,v2]]=q.order,subt=(q.close?'合體副稱號：':'副稱號：')+q.sub+(q.close?`（${METRICS[k2]} ${v2}，${v1===v2?'同分':`只差 ${v1-v2} 分`}）`:`（${METRICS[k2]} ${v2}）`);
+  const subt=(q.close?'合體副稱號：':'副稱號：')+q.sub;
   const nap=k==='fake'&&S.flags.caught;
   return{k,fresh,subt,name:ENDINGS[k][0],tag:nap?'限動出賣了你':TAG[k][0],desc:nap?'你說睡了，限動瀏覽名單說你沒睡。老闆選擇相信限動。':ENDINGS[k][1],er:rankOf(ep),ep:pct(ep),q,rp:pct(rp),roles:roles(S,q.m),n:[...got].filter(x=>ENDINGS[x]).length,time:TIMES[S.slot],stat:`疑心 ${Math.round(S.sus)}　奴性 ${Math.round(S.slave)}　自由 ${Math.round(S.free)}`}}
 const TAG={sss:['傳說結局','已讀\n大師'],slave:['緊急聯絡人','奴性\n滿級'],gone:['明天九點，公司見','週末\n蒸發'],fake:['翻車結局','假死\n失敗'],betray:['證據確鑿','貓的\n背叛'],come:['驚悚結局','老闆\n到府'],meeting:['週一結局','週一\n約談'],bb:['救援結局','寶貝\n救援'],mom:['長輩結局','法力\n無邊'],batt:['斷電結局','電量\n5%'],tie:['貓咪結局','貓圖\n外交'],group:['社死結局','已讀\n11'],mahjong:['把柄結局','胡了\n一把'],guilty:['心虛結局','自由\n心虛'],chen:['義氣結局','隊友\n擋刀'],catreply:['貓咪結局','貓\n代回'],normal:['日常結局','勉強\n下班']};
 const counts=()=>{const n=(...k)=>S.log.filter(l=>k.includes(l.k)).length;return[['秒回',n('comply')],['已讀不回',n('read')],['裝死',n('ignore','timeout')],['貓貼圖',n('cat')],['假裝睡了',n('sleep')]]};
-const eyes=()=>R.roles.map(([a,b])=>`<div><b>${a}眼中</b><span>${b}</span></div>`).join('');
+const EK=['boss','chen','kai','bb','mom'];
+const eyes=()=>R.roles.map(([a,b],i)=>`<div>${AV[EK[i]]}<b>${a}</b><span>${b}</span></div>`).join('');
+const top3=()=>R.q.order.slice(0,3);
+const data=()=>modal('完整數據',`<p class="dn">最高分決定銳評，第二高是副稱號。</p>${R.q.order.map(([k,v],i)=>`<div class="br ${i?'':'hi'}"><span>${METRICS[k]}</span><i style="--v:${v}%"></i><b>${v}</b></div>`).join('')}<h3>今晚你做了幾次</h3><div class="ct">${counts().map(([a,b])=>`<div><b>${b}</b>${a}</div>`).join('')}</div>`);
 const mbar=()=>MT.map(([k,n,c])=>`<div class="mt" style="--c:${c};--v:${Math.round(S[k])}%"><div><span>${n}</span><b>${Math.round(S[k])}</b></div><i></i></div>`).join('');
 function showResult(){R=report();sfx.end();const q=R.q,sl=TAG[R.k][1],tg=R.tag;
-  $('#result').innerHTML=`<div id="card"><div class="ch"><span>員工評鑑卡</span><span>撐到<b>${R.time}</b></span></div>
-  <div class="et">${tg}<span class="pl ${R.er}">結局稀有度 ${R.er}・估計${R.ep}</span></div>
-  <div class="e2"><div><h2>${R.name}</h2><p>${R.desc}</p></div><div class="sl" aria-hidden="true">${sl}</div></div>
-  <div class="ro"><div class="h"><span>角色銳評</span><span class="pl">銳評稀有度 ${q.rank}${q.rank==='UR'?' 傳說':''}・估計${R.rp}</span></div><h3>${q.title}</h3><p>${q.line}</p><div class="s">${R.subt}</div></div>
-  <div class="ms">${mbar()}</div>
-  <div class="h4">指標分析（最高分決定銳評）</div>
-  <div class="bs2">${q.order.map(([k,v],i)=>`<div class="br ${i?'':'hi'}"><div><span>${METRICS[k]}</span><b>${v}</b></div><i style="--v:${v}%"></i></div>`).join('')}<button class="eb">五個人眼中的你 ›</button></div>
-  <div class="ey">${eyes()}</div>
-  <div class="ct">${counts().map(([a,b])=>`<div><b>${b}</b>${a}</div>`).join('')}</div>
-  <div class="nw">${R.fresh?'新結局！':''}已收集結局 ${R.n} / 17</div></div>
+  $('#result').innerHTML=`<div id="card"><div class="ch"><span>撐到 <b>${R.time}</b></span><span class="nw">${R.fresh?'新結局！':''}收集 ${R.n}/17</span></div>
+  <div class="e2"><div><div class="et">${tg}</div><h2>${R.name}</h2></div><div class="sl" aria-hidden="true">${sl}</div></div>
+  <p class="ds">${R.desc}</p><span class="pl ${R.er}">結局稀有度 ${R.er}・估計${R.ep}</span>
+  <div class="ro"><div class="h"><span>今晚的你是</span><span class="pl">銳評稀有度 ${q.rank}${q.rank==='UR'?' 傳說':''}・估計${R.rp}</span></div><h3>${q.title}</h3><p>${q.line}</p><div class="s">${R.subt}</div>
+  <div class="t3">${top3().map(([k,v])=>`<span>${METRICS[k]}<b>${v}</b></span>`).join('')}</div></div>
+  <div class="ey"><h4>五個人眼中的你</h4>${eyes()}</div>
+  <div class="ms">${mbar()}</div><button class="eb">完整數據 ›</button></div>
   <p class="hint">評鑑卡圖片準備中</p>
   <div class="ac"><button class="btn" id="again">再玩一次</button><button class="btn g" id="cp">複製連結</button></div>
   <a class="tip" href="${TIP_URL}" target="_blank" rel="noopener">贊助一杯珍奶</a>`;
-  $('#result').hidden=false;fit();$('#again').onclick=start;$('#cp').onclick=copy;saveLayer();$('.eb').onclick=()=>modal('五個人眼中的你',R.roles.map(([a,b])=>`<div class="co"><b>${a}</b><span>${b}</span></div>`).join(''))}
+  $('#result').hidden=false;fit();$('#again').onclick=start;$('#cp').onclick=copy;saveLayer();$('.eb').onclick=data}
 function fit(){const c=$('#card');if(!c||$('#result').hidden)return;c.style.zoom=1;const r=$('#result'),cs=getComputedStyle(r),h=r.clientHeight-parseFloat(cs.paddingTop)-parseFloat(cs.paddingBottom)-$('.ac').offsetHeight-$('.tip').offsetHeight-$('.hint').offsetHeight-3;let z=1;while(c.offsetHeight*z>h&&z>.6){z-=.02;c.style.zoom=z}}
 let tt;const toast=t=>{const e=$('#toast');e.textContent=t;e.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>e.classList.remove('on'),1800)};
 /* 分享用連結：放在一般網址就用當下網址；從本機檔案或內嵌頁開啟時用線上版 */
 const GAME_URL='https://claude.ai/artifact/1HbF6fKuFywwkc1arBD814',TIP_URL='https://cococat-game.bobaboba.me';
 const shareURL=()=>/^https?:$/.test(location.protocol)&&window.top===window?location.href.split('#')[0]:GAME_URL;
 async function copy(){const t=shareURL();let ok=false;try{await navigator.clipboard.writeText(t);ok=true}catch{const a=document.createElement('textarea');a.value=t;a.style.cssText='position:fixed;opacity:0';document.body.append(a);a.select();try{ok=document.execCommand('copy')}catch{}a.remove()}ok?toast('已複製連結'):modal('複製連結',`<p>瀏覽器不讓我自動複製，請長按選取：</p><p class="lk">${esc(t)}</p>`)}
-async function makePNG(){const W=1080,c=document.createElement('canvas');c.width=W;c.height=1760;const g=c.getContext('2d'),F='"PingFang TC","Noto Sans TC","Microsoft JhengHei",sans-serif',ink='#17202e',mu='#5f6b7a',red='#c0392b',q=R.q,X=90,E=990,sl=TAG[R.k][1],tg=R.tag;
-  const T=(t,x,y,s,w=700,col=ink,al='left')=>{g.font=`${w} ${s}px ${F}`;g.fillStyle=col;g.textAlign=al;g.fillText(t,x,y);return g.measureText(t).width};
-  const wrap=(t,x,y,s,w,mw,lh,col)=>{g.font=`${w} ${s}px ${F}`;let l='';for(const ch of t){if(g.measureText(l+ch).width>mw&&!'，。、！？」）'.includes(ch)){T(l,x,y,s,w,col);y+=lh;l=''}l+=ch}T(l,x,y,s,w,col);return y+lh};
+async function makePNG(){const W=1080,c=document.createElement('canvas');c.width=W;const g=c.getContext('2d'),F='"PingFang TC","Noto Sans TC","Microsoft JhengHei",sans-serif',ink='#17202e',mu='#5f6b7a',red='#c0392b',navy='#17263b',q=R.q,X=95,E=985;
+  const font=(s,w)=>g.font=`${w} ${s}px ${F}`,mw=(t,s,w)=>{font(s,w);return g.measureText(t).width};
+  const T=(t,x,y,s,w=700,col=ink,al='left')=>{font(s,w);g.fillStyle=col;g.textAlign=al;g.fillText(t,x,y);return g.measureText(t).width};
+  const size=(t,s,w,max)=>{while(mw(t,s,w)>max)s-=2;return s};
+  const wrap=(t,x,y,s,w,max,lh,col)=>{let l='';for(const ch of t){if(mw(l+ch,s,w)>max&&!'，。、！？」）'.includes(ch)){T(l,x,y,s,w,col);y+=lh;l=''}l+=ch}T(l,x,y,s,w,col);return y};
   const rr=(x,y,w,h,r,f)=>{g.fillStyle=f;g.beginPath();g.roundRect(x,y,w,h,r);g.fill()};
-  const bar=(x,y,w,h,v,a,b)=>{rr(x,y,w,h,h/2,'#dfe4ea');if(v>0){const k=g.createLinearGradient(x,0,x+w*v/100,0);k.addColorStop(0,a);k.addColorStop(1,b);rr(x,y,Math.max(h,w*v/100),h,h/2,k)}};
-  const pill=(t,x,y,bg,col,right)=>{g.font=`700 26px ${F}`;const w=g.measureText(t).width+40;if(right)x-=w;rr(x,y-31,w,44,22,bg);T(t,x+20,y,26,700,col)};
-  const dash=y=>{g.strokeStyle='#cdd3da';g.lineWidth=2;g.setLineDash([8,7]);g.beginPath();g.moveTo(X,y);g.lineTo(E,y);g.stroke();g.setLineDash([])};
-  g.font=`600 34px ${F}`;const two=g.measureText(q.line).width>820,H=two?1750:1700;c.height=H;g.fillStyle='#17263b';g.fillRect(0,0,W,H);g.save();g.beginPath();g.roundRect(40,40,1000,H-80,38);g.clip();g.fillStyle='#fffdf6';g.fillRect(40,40,1000,H-80);for(let x=40,i=0;x<1040;x+=74,i++){g.fillStyle=i%2?'#f5a833':red;g.fillRect(x,40,50,18)}g.restore();
-  T('《在嗎？》員工評鑑卡',X,118,30,700,mu);const tw=T(R.time,E,122,52,800,ink,'right');T('撐到',E-tw-14,120,28,700,mu,'right');
-  const a=T(tg,X,190,32,800,red);pill(`結局稀有度 ${R.er}・估計${R.ep}`,X+a+22,190,/S?SR|UR/.test(R.er)&&R.er!=='SR'?'#fbe0dc':R.er==='SR'?'#ebe2f8':'#e6eef7',/^(SSR|UR)$/.test(R.er)?'#8d2116':R.er==='SR'?'#4b2f7d':'#26476c');
-  let fs=62;g.font=`900 ${fs}px ${F}`;while(g.measureText(R.name).width>700){fs-=2;g.font=`900 ${fs}px ${F}`}T(R.name,X,268,fs,900);let y=wrap(R.desc,X,322,31,500,690,45,'#4a5563');
-  g.save();g.translate(895,265);g.rotate(.16);g.strokeStyle=red;g.lineWidth=6;g.beginPath();g.arc(0,0,82,0,7);g.stroke();sl.split('\n').forEach((t,i)=>T(t,0,-6+i*44,36,800,red,'center'));g.restore();
-  y=Math.max(y,390)-12;g.font=`600 34px ${F}`;const bh=two?300:254;rr(X-15,y,930,bh,30,'#17263b');T('角色銳評',X+20,y+54,29,800,'#f7bd5c');pill(`銳評稀有度 ${q.rank}${q.rank==='UR'?' 傳說':''}・估計${R.rp}`,E-14,y+54,'#f7b440','#2b1a00',1);
-  T(q.title,X+20,y+118,52,900,'#fff');wrap(q.line,X+20,y+168,34,600,820,46,'#fff');let s2=31;g.font=`800 ${s2}px ${F}`;while(g.measureText(R.subt).width>860){s2--;g.font=`800 ${s2}px ${F}`}T(R.subt,X+20,y+bh-28,s2,800,'#ffd58a');
-  y+=bh+52;[['sus','老闆疑心','#e8836f',red],['slave','奴性值','#bb9edc','#7d5bae'],['free','自由時間','#54c9a4','#1f9a78']].forEach(([k,n,a,b],i)=>{const x=X+i*310,v=Math.round(S[k]);T(n,x,y,30);T(v,x+280,y,30,800,ink,'right');bar(x,y+14,280,20,v,a,b)});
-  y+=92;T('指標分析（最高分決定銳評）',X,y,28,800,mu);y+=48;q.order.forEach(([k,v],i)=>{const x=X+i%2*465,yy=y+(i>>1)*72;T(METRICS[k],x,yy,31,i?700:900,i?ink:red);T(v,x+435,yy,31,800,red,'right');bar(x,yy+13,435,i?14:18,v,'#fbb544',i?'#d9822b':red)});
-  y+=5*72-8;dash(y);y+=46;R.roles.forEach(([a,b])=>{T(a+'眼中',X,y,29,800);T(b,X+175,y,29,500);y+=44});y-=16;dash(y);
-  y+=58;counts().forEach(([a,b],i)=>{const x=X+90+i*180;T(b,x,y,42,800,ink,'center');T(a,x,y+40,27,500,mu,'center')});
-  rr(X,H-128,900,54,16,'#fff4d9');T(`已收集結局 ${R.n} / 17`,540,H-91,30,800,'#744d00','center');
-  return new Promise(r=>c.toBlob(r,'image/png'))}
+  const pill=(t,x,y,bg,col,right)=>{const w=mw(t,27,700)+40;if(right)x-=w;rr(x,y-32,w,46,23,bg);T(t,x+20,y,27,700,col)};
+  /* 先量一次高度，再正式畫 */
+  const draw=H=>{c.height=H;g.fillStyle=navy;g.fillRect(0,0,W,H);g.save();g.beginPath();g.roundRect(40,40,1000,H-80,38);g.clip();g.fillStyle='#fffdf6';g.fillRect(40,40,1000,H-80);for(let x=40,i=0;x<1040;x+=74,i++){g.fillStyle=i%2?'#f5a833':red;g.fillRect(x,40,50,18)}g.restore();
+    T('《在嗎？》',X-14,124,34,800,mu);const tw=T(R.time,E,126,50,800,ink,'right');T('撐到',E-tw-14,124,29,700,mu,'right');
+    T(R.tag,X,204,34,800,red);T(R.name,X,286,size(R.name,72,900,690),900);
+    g.save();g.translate(895,222);g.rotate(.16);g.strokeStyle=red;g.lineWidth=6;g.beginPath();g.arc(0,0,78,0,7);g.stroke();TAG[R.k][1].split('\n').forEach((t,i)=>T(t,0,-6+i*42,35,800,red,'center'));g.restore();
+    let y=wrap(R.desc,X,352,34,500,890,48,'#4a5563')+62;const hot=/^(SSR|UR)$/.test(R.er);pill(`結局稀有度 ${R.er}・估計${R.ep}`,X,y,hot?'#fbe0dc':R.er==='SR'?'#ebe2f8':'#e6eef7',hot?'#8d2116':R.er==='SR'?'#4b2f7d':'#26476c');
+    y+=44;const lines=mw(q.line,36,600)>850?2:1,bh=322+(lines-1)*50;rr(X-20,y,930,bh,32,navy);T('今晚的你是',X+14,y+58,30,800,'#f7bd5c');pill(`銳評稀有度 ${q.rank}${q.rank==='UR'?' 傳說':''}・估計${R.rp}`,E-10,y+58,'#f7b440','#2b1a00',1);
+    T(q.title,X+14,y+130,size(q.title,60,900,850),900,'#fff');let z=wrap(q.line,X+14,y+186,36,600,850,50,'#fff');T(R.subt,X+14,z+50,size(R.subt,32,800,850),800,'#ffd58a');
+    top3().forEach(([k,v],i)=>{const x=X+14+i*290;rr(x,y+bh-66,276,48,24,'#33445a');T(METRICS[k],x+20,y+bh-32,27,700,'#fff');T(v,x+256,y+bh-32,29,800,'#ffd58a','right')});
+    y+=bh+26;rr(X-20,y,930,470,32,'#e8edf1');T('五個人眼中的你',X+14,y+56,32,900);R.roles.forEach(([a,b],i)=>{const yy=y+82+i*75,[ch,col]=FACE[EK[i]];g.fillStyle=col;g.beginPath();g.arc(X+44,yy+31,30,0,7);g.fill();T(ch,X+44,yy+43,32,800,'#fff','center');T(a,X+90,yy+42,29,800,mu);rr(X+165,yy,mw(b,34,700)+48,62,24,'#fff');T(b,X+189,yy+43,34,700)});
+    y+=470+56;[['sus','老闆疑心','#e8836f',red],['slave','奴性值','#bb9edc','#7d5bae'],['free','自由時間','#54c9a4','#1f9a78']].forEach(([k,n,a,b],i)=>{const x=X+i*305,v=Math.round(S[k]);T(n,x,y,30);T(v,x+280,y,31,800,ink,'right');rr(x,y+16,280,18,9,'#dfe4ea');if(v>0){const w=Math.max(18,2.8*v),k=g.createLinearGradient(x,0,x+w,0);k.addColorStop(0,a);k.addColorStop(1,b);rr(x,y+16,w,18,9,k)}});
+    return y+112};
+  draw(draw(2000));return new Promise(r=>c.toBlob(r,'image/png'))}
 /* 把評鑑卡圖片透明地疊在卡片上：長按（或右鍵）存到的就是這張圖 */
 async function saveLayer(){const c=$('#card'),h=$('.hint');try{const b=await makePNG(),url=await new Promise((r,x)=>{const f=new FileReader();f.onload=()=>r(f.result);f.onerror=x;f.readAsDataURL(b)});if(!c.isConnected)return;const im=new Image();im.className='sv';im.alt='員工評鑑卡圖片';im.src=url;await im.decode();c.append(im);h.textContent=matchMedia('(hover:hover) and (pointer:fine)').matches?'在評鑑卡上按右鍵，可以另存圖片':'長按評鑑卡，可以保存圖片'}catch{h.textContent='截圖就能保存評鑑卡'}}
 

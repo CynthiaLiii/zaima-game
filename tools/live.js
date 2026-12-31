@@ -1,0 +1,5 @@
+// 在線上網址玩一局：node tools/live.js 網址
+const {launch}=require('./cdp');(async()=>{const b=await launch(),u=process.argv[2];await b.size(390,844,2);await b.goto(u);for(let i=0;i<100&&!await b.eval(`!!document.querySelector('#go')`);i++)await b.wait(150);
+console.log('版號',await b.eval(`document.querySelector('.ver')?.textContent||'無'`));await b.shot('tools/shots/l1.png');await b.eval(`document.querySelector('#go').click()`);const t=Date.now();let n=0;
+while(Date.now()-t<50000&&await b.eval(`document.querySelector('#result').hidden`)){if(await b.eval('!!opts')){n++;await b.eval(`(()=>{const o=document.querySelectorAll('.op');o[Math.floor(Math.random()*o.length)].click()})()`)}else await b.eval(`document.querySelector('#msgs').click()`);await b.wait(50)}
+await b.wait(1200);console.log('回覆',n,'則｜結局',await b.eval('R.name'),'｜',await b.eval(`document.querySelector('.hint').textContent`),'｜評鑑卡圖片',await b.eval(`document.querySelector('.sv')?.naturalWidth`),'｜複製連結',await b.eval('shareURL()'),'｜錯誤',JSON.stringify(b.errors));await b.shot('tools/shots/l2.png');await b.close()})()
