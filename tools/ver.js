@@ -1,0 +1,2 @@
+// 開始畫面版號在各尺寸都看得到
+const {launch}=require('./cdp');(async()=>{const b=await launch();for(const[w,h]of[[320,568],[360,640],[375,667],[430,860]]){await b.size(w,h,2);await b.goto('file:///'+process.cwd().replace(/\\/g,'/')+'/index.html');console.log(w+'x'+h,await b.eval(`(()=>{const v=document.querySelector('.ver'),s=document.querySelector('#start');return v.textContent+' 在畫面內 '+(v.getBoundingClientRect().bottom<=innerHeight)+' 需捲動 '+(s.scrollHeight>s.clientHeight)})()`));await b.shot(`tools/shots/v${w}.png`)}console.log('錯誤',JSON.stringify(b.errors));await b.close()})()

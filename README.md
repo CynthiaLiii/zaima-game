@@ -4,6 +4,8 @@
 
 手機優先的網頁小遊戲，單一 HTML 檔，免登入、免後端。直接打開 `index.html` 就能玩。
 
+版號顯示在開始畫面最下面，改 `build.js` 的 `VERSION` 後重新產生。
+
 ## 開發
 
 需要 Node.js 22 以上；畫面測試另外需要 Windows 版 Chrome。

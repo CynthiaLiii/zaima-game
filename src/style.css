@@ -66,6 +66,8 @@ button:focus-visible{outline:3px solid #3f86cf;outline-offset:2px}
 #start h1{font-size:clamp(46px,15vw,60px);line-height:1.05;font-weight:900;margin-top:auto;padding-top:14px}#start h2{font-size:17px;font-weight:700;color:#ffd58a}
 #start img{width:min(190px,19vh);margin:6px 0 0}#start p{text-align:center;max-width:19em;margin-bottom:auto}
 #start .bs{width:100%;display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:16px}#go{grid-column:1/-1;min-height:56px;font-size:20px}
+.ver{font-size:12px;color:#b9c6d6;margin-top:10px;line-height:1}
+@media(max-height:700px){#start{padding-top:calc(14px + env(safe-area-inset-top));padding-bottom:calc(12px + env(safe-area-inset-bottom))}#start .t{font-size:min(20vw,11vh)}#start .n{padding:8px 13px;margin-top:9px}#start h1{font-size:min(14vw,8vh);padding-top:8px}#start img{width:16vh}#start p{font-size:15px}#start .bs{margin-top:9px;gap:8px}#go{min-height:50px}#start .g{min-height:44px}}
 #pause{background:#0f1a2af5;color:#fff;align-items:center;justify-content:center;gap:12px;padding:30px}#pause img{width:160px}#pause h2{font-size:28px}#pause .btn{width:230px}
 #modal{background:#0c1420cc;padding:22px 14px;justify-content:center;z-index:12}
 .sheet{background:var(--paper);border-radius:22px;max-height:100%;display:flex;flex-direction:column;overflow:hidden}
