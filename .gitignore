@@ -4,4 +4,3 @@ tools/*-check.png
 node_modules/
 .DS_Store
 .claude/
-dist/
