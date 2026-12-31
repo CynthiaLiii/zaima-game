@@ -1,0 +1,6 @@
+{
+  // Cloudflare 部署設定：只上傳 dist（遊戲那一頁），不上傳原始碼
+  "name": "zaima-game",
+  "compatibility_date": "2026-12-01",
+  "assets": { "directory": "./dist" }
+}
