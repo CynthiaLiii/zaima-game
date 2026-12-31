@@ -1,0 +1,6 @@
+tools/shots/
+tools/part*.json
+tools/*-check.png
+node_modules/
+.DS_Store
+.claude/

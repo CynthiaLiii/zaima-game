@@ -1,0 +1,3 @@
+const fs=require('fs');const P=[1,2,3,4].map(i=>JSON.parse(fs.readFileSync(`tools/part${i}.json`)));const add=(k,g=x=>x)=>P.reduce((o,p)=>{for(const[a,b]of Object.entries(g(p)[k]))o[a]=(o[a]||0)+b;return o},{});
+const N=P.reduce((a,p)=>a+p.N,0),pc=o=>Object.fromEntries(Object.entries(o).sort((a,b)=>b[1]-a[1]).map(([k,v])=>[k,+(v/N*100).toFixed(2)]));const e=add('e'),rk=add('rk'),t=add('t'),ct=add('t',p=>p.cov);
+fs.writeFileSync('src/stats.json',JSON.stringify({ending:pc(e),rank:pc(rk)}));console.log('擬真',N,'局｜結局',Object.keys(e).length,'/17',pc(e),'\n稀有度',pc(rk),'\n稱號：擬真出現',Object.keys(t).length,'/27，含固定打法',new Set([...Object.keys(t),...Object.keys(ct)]).size,'/27；最罕見',Object.entries(t).sort((a,b)=>a[1]-b[1]).slice(0,5))
